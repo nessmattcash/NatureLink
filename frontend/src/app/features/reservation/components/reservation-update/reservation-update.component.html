@@ -1,0 +1,186 @@
+<div class="reservation-container">
+  <div class="reservation-card">
+    <div class="reservation-header">
+      <h2 class="reservation-title">Update Reservation</h2>
+      <p class="reservation-subtitle">Modify your booking details below</p>
+    </div>
+
+    <form #reservationForm="ngForm" (ngSubmit)="updateReservation()" class="reservation-form">
+      <div class="form-grid">
+       
+        <!-- Client Names -->
+        <div class="form-section">
+          <div class="client-list-header">
+            <h3 class="section-title">Client Information</h3>
+            <button
+              type="button"
+              (click)="addClientField()"
+              class="add-client-btn"
+              [disabled]="clientNames.length >= 4 && reservationType === TypeReservation.RESTAURANT"
+            >
+              <i class="fas fa-plus"></i> Add Client
+            </button>
+          </div>
+          
+          <div class="client-fields">
+            <div class="form-group" *ngFor="let clientName of clientNames; let i = index; trackBy: trackByIndex">
+              <div class="client-field-group">
+                <label [for]="'clientName' + i" class="form-label">Client {{i + 1}} Name</label>
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    [id]="'clientName' + i"
+                    [(ngModel)]="clientNames[i]"
+                    [name]="'clientName' + i"
+                    class="form-input"
+                    required
+                    placeholder="Enter client's full name"
+                  />
+                  <i class="input-icon">👤</i>
+                </div>
+                <button *ngIf="clientNames.length > 1" type="button" (click)="removeClientField(i)" class="remove-client-btn">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <div *ngIf="reservationForm.controls['clientName' + i]?.errors?.['required'] && reservationForm.controls['clientName' + i]?.touched" class="error-message">
+                Client name is required
+              </div>
+            </div>
+          </div>
+          
+          <div *ngIf="reservationType === TypeReservation.RESTAURANT && clientNames.length >= 4" class="info-message">
+            <i class="fas fa-info-circle"></i> Restaurant reservations are limited to 4 persons
+          </div>
+        </div>
+
+        <!-- Date Range Section -->
+        <div class="form-section date-range-section">
+          <div class="date-range-header">
+            <h3 class="section-title">{{ reservationType === TypeReservation.RESTAURANT ? 'Dining Details' : 'Booking Dates' }}</h3>
+          </div>
+          
+          <div class="date-range-grid">
+            <div class="form-group">
+              <label for="dateDebut" class="form-label">{{ reservationType === TypeReservation.RESTAURANT ? 'Dining Date' : 'Start Date' }}</label>
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  id="dateDebut"
+                  [(ngModel)]="dateDebut"
+                  name="dateDebut"
+                  class="form-input"
+                  required
+                  [min]="getMinDate()"
+                />
+                <i class="input-icon">📅</i>
+              </div>
+              <div *ngIf="reservationForm.controls['dateDebut']?.errors?.['required'] && reservationForm.controls['dateDebut']?.touched" class="error-message">
+                Please select a valid date
+              </div>
+            </div>
+
+            <div class="form-group" *ngIf="reservationType !== TypeReservation.RESTAURANT">
+              <label for="dateFin" class="form-label">End Date</label>
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  id="dateFin"
+                  [(ngModel)]="dateFin"
+                  name="dateFin"
+                  class="form-input"
+                  required
+                  [min]="dateDebut || getMinDate()"
+                />
+                <i class="input-icon">📅</i>
+              </div>
+              <div *ngIf="reservationForm.controls['dateFin']?.errors?.['required'] && reservationForm.controls['dateFin']?.touched" class="error-message">
+                Please select a valid end date
+              </div>
+            </div>
+
+            <!-- Time Selection for Restaurant -->
+            <div class="form-group" *ngIf="reservationType === TypeReservation.RESTAURANT">
+              <label for="reservationTime" class="form-label">Dining Time</label>
+              <div class="input-wrapper">
+                <input
+                  type="time"
+                  id="reservationTime"
+                  [(ngModel)]="reservationTime"
+                  name="reservationTime"
+                  class="form-input"
+                  required
+                  min="11:00"
+                  max="22:00"
+                />
+                <i class="input-icon">⏰</i>
+              </div>
+              <div *ngIf="reservationForm.controls['reservationTime']?.errors?.['required'] && reservationForm.controls['reservationTime']?.touched" class="error-message">
+                Please select a dining time between 11:00 AM and 10:00 PM
+              </div>
+            </div>
+
+            <!-- Table Preference for Restaurant -->
+            <div class="form-group" *ngIf="reservationType === TypeReservation.RESTAURANT">
+              <label for="tablePreference" class="form-label">Table Preference</label>
+              <div class="input-wrapper">
+                <select
+                  id="tablePreference"
+                  [(ngModel)]="tablePreference"
+                  name="tablePreference"
+                  class="form-input"
+                >
+                  <option value="">No preference</option>
+                  <option value="window">Window table</option>
+                  <option value="quiet">Quiet area</option>
+                  <option value="outdoor">Outdoor seating</option>
+                </select>
+                <i class="input-icon">🍽️</i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Number of Rooms (only for logement) -->
+        <div class="form-section" *ngIf="logementId">
+          <div class="form-group">
+            <label for="numRooms" class="form-label">Number of Rooms</label>
+            <div class="input-wrapper">
+              <input
+                type="number"
+                id="numRooms"
+                [(ngModel)]="numRooms"
+                name="numRooms"
+                class="form-input"
+                required
+                min="1"
+                placeholder="Enter number of rooms needed"
+              />
+              <i class="input-icon">🛏️</i>
+            </div>
+            <div *ngIf="reservationForm.controls['numRooms']?.errors?.['required'] && reservationForm.controls['numRooms']?.touched" class="error-message">
+              Please enter number of rooms
+            </div>
+            <div *ngIf="reservationForm.controls['numRooms']?.errors?.['min'] && reservationForm.controls['numRooms']?.touched" class="error-message">
+              Minimum 1 room required
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isLoading || hasInvalidClientNames() || !dateDebut || (!dateFin && reservationType !== TypeReservation.RESTAURANT) || reservationForm.invalid"
+        >
+          <span *ngIf="isLoading" class="spinner"></span>
+          {{ isLoading ? 'Updating...' : 'Update Reservation' }}
+        </button>
+        <button type="button" class="back-btn" (click)="goBackToList()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

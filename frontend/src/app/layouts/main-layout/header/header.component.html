@@ -1,0 +1,178 @@
+<div class="header-container">
+  <!-- Main Navigation Bar -->
+  <nav class="main-nav navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid px-4">
+      <a routerLink="/" class="navbar-brand">
+        <div class="brand-logo">
+          <i class="fas fa-mountain"></i>
+        </div>
+        <h1 class="brand-title">Nature<span>Link</span></h1>
+      </a>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a routerLink="/" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+              <i class="fas fa-home"></i>
+              <span>Home</span>
+            </a>
+          </li>
+          
+          <!-- Services Dropdown -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" (click)="toggleDropdown('services')" 
+               (mouseenter)="toggleDropdown('services')" role="button">
+              <i class="fas fa-leaf"></i>
+              <span>Services</span>
+              <i class="fas fa-chevron-down ms-1 dropdown-arrow"></i>
+            </a>
+            <div class="dropdown-menu" [class.show]="activeDropdown === 'services'">
+              <a routerLink="/services" class="dropdown-item" (click)="closeDropdown()">
+                <i class="fas fa-list-ul me-2"></i>All Services
+              </a>
+              <div class="dropdown-divider"></div>
+              <a routerLink="/logementsFront" class="dropdown-item" (click)="closeDropdown()">
+                <i class="fas fa-bed me-2"></i>Accommodations
+              </a>
+              <a routerLink="/activities" class="dropdown-item" (click)="closeDropdown()">
+                <i class="fas fa-hiking me-2"></i>Activities
+              </a>
+              <a routerLink="/listD" class="dropdown-item" (click)="closeDropdown()">
+                <i class="fas fa-map-marked-alt me-2"></i>Destinations
+              </a>
+              <a routerLink="/transports" class="dropdown-item" (click)="closeDropdown()">
+                <i class="fas fa-bus me-2"></i>Transports
+              </a>
+              <a routerLink="/recommandation" class="dropdown-item">
+                <i class="fas fa-map-marked-alt"></i> Planning your trip
+              </a>
+              
+              <a routerLink="/restaurants" class="dropdown-item">
+                <i class="fas fa-utensils"></i> Restaurant
+              </a>
+              <a routerLink="/carbonPrint" class="dropdown-item">
+                <i class="fas fa-leaf"></i> FootPrint
+              </a>
+              
+              <a routerLink="/monuments" class="dropdown-item">
+                <i class="fas fa-landmark"></i> Monuments
+              </a>
+              
+            </div>
+          </li>
+          
+          <li class="nav-item">
+            <a routerLink="/packs/list-frontend" class="nav-link">
+              <i class="fas fa-suitcase-rolling"></i>
+              <span>Packages</span>
+            </a>
+          </li>
+          
+          <li class="nav-item">
+            <a routerLink="/reservation/reservation-list" class="nav-link">
+              <i class="fas fa-calendar-check"></i>
+              <span>Reservations</span>
+            </a>
+          </li>
+          
+          <li class="nav-item">
+            <a routerLink="/postlist" class="nav-link">
+              <i class="fas fa-users"></i>
+              <span>Community</span>
+            </a>
+          </li>
+          
+          <li class="nav-item">
+            <a class="nav-link clickable" (click)="scrollToFooter()">
+              <i class="fas fa-envelope"></i>
+              <span>Contact</span>
+            </a>
+          </li>
+        </ul>
+        
+        <div class="nav-actions">
+          <a *ngIf="isAuthenticated" routerLink="/profile" class="profile-link">
+            <i class="fas fa-user-circle"></i>
+          </a>
+          
+          <a *ngIf="isAuthenticated" routerLink="/payments" class="cart-link">
+            <i class="fas fa-shopping-cart"></i>
+            <span *ngIf="paymentService.hasPendingPayments$ | async" class="cart-badge">!</span>
+          </a>
+          
+          <div *ngIf="!isAuthenticated" class="auth-buttons">
+            <a routerLink="/auth/login" class="btn btn-login">
+              <i class="fas fa-sign-in-alt"></i>
+              <span>Login</span>
+            </a>
+            <a routerLink="/auth/register" class="btn btn-register">
+              <i class="fas fa-user-plus"></i>
+              <span>Register</span>
+            </a>
+          </div>
+          
+          <button *ngIf="isAuthenticated" (click)="logout()" class="btn btn-logout">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Home Page Hero -->
+  <div *ngIf="currentRoute === '/'" class="home-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">Discover Tunisia's Natural Wonders</h1>
+      <p class="hero-subtitle">Your Gateway to Authentic Eco-Tourism Experiences</p>
+      
+      <div class="premium-chatbot" [class.open]="chatOpen">
+        <div class="chatbot-header" (click)="toggleChat()">
+          <div class="chatbot-avatar">
+            <img src="assets/img/chatbot-avatar.png" alt="Travel Assistant">
+          </div>
+          <div class="chatbot-info">
+            <h5>Travel Assistant</h5>
+            <div class="chatbot-status">
+              <span class="status-dot"></span>
+              <span>Online</span>
+            </div>
+          </div>
+          <div class="chatbot-toggle">
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        
+        <div class="chatbot-body">
+          <div class="chat-messages">
+            <div *ngIf="botReply" class="message bot-message">
+              <div class="message-content">
+                <p>{{botReply}}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chat-input-container">
+            <input [(ngModel)]="userMessage" 
+                   placeholder="Ask about destinations, packages, or activities..." 
+                   (keyup.enter)="sendMessage()">
+            <button (click)="sendMessage()" class="send-button">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Other Pages Header -->
+  <div *ngIf="currentRoute !== '/'" class="page-header">
+    <div class="container">
+      <h2 class="page-title">{{pageTitle}}</h2>
+    </div>
+  </div>
+</div>

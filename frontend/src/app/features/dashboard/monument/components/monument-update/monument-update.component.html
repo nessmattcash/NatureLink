@@ -1,0 +1,182 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm">
+
+
+          <h2 class="mb-4 text-primary">Edit Monument</h2>
+
+
+        <div class="card-body">
+        <div class="card-body">
+          <!-- Error Message -->
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = null" aria-label="Close"></button>
+          </div>
+          <div *ngIf="showSuccessPopup" class="alert alert-success alert-dismissible fade show position-fixed top-50 start-50 translate-middle" role="alert" style="z-index: 1050;">
+            Monument successfully updated!
+            <button type="button" class="btn-close" (click)="showSuccessPopup = false" aria-label="Close"></button>
+          </div>
+
+
+          <!-- Form -->
+          <form [formGroup]="monumentForm" (ngSubmit)="onSubmit()">
+            <div class="row g-3">
+              <!-- Name -->
+              <div class="col-md-6">
+                <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                <div class="position-relative">
+                  <input
+                    id="name"
+                    formControlName="name"
+                    class="form-control"
+                    placeholder="Enter the monument name"
+                    [ngClass]="{
+                      'is-invalid': monumentForm.get('name')?.touched && monumentForm.get('name')?.invalid
+                    }" />
+                  <i class="bi bi-building position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+                </div>
+                <div
+                  *ngIf="monumentForm.get('name')?.touched && monumentForm.get('name')?.invalid"
+                  class="invalid-feedback">
+                  Name is required and must not exceed 100 characters.
+                </div>
+              </div>
+
+
+              <!-- Location -->
+              <div class="col-md-6">
+                <label for="location" class="form-label">Location</label>
+                <div class="position-relative">
+                  <input
+                    id="location"
+                    formControlName="location"
+                    class="form-control"
+                    placeholder="Enter the location"
+                    [ngClass]="{
+                      'is-invalid': monumentForm.get('location')?.touched && monumentForm.get('location')?.invalid
+                    }" />
+                  <i class="bi bi-geo-alt-fill position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+                </div>
+                <div
+                  *ngIf="monumentForm.get('location')?.touched && monumentForm.get('location')?.invalid"
+                  class="invalid-feedback">
+                  Location must not exceed 255 characters.
+                </div>
+              </div>
+
+
+              <!-- Description -->
+              <div class="col-12">
+                <label for="description" class="form-label">Description</label>
+                <div class="d-flex align-items-start">
+                  <textarea
+                    id="description"
+                    formControlName="description"
+                    class="form-control me-2"
+                    rows="4"
+                    placeholder="Enter a description or generate it automatically"
+                    [ngClass]="{
+                      'is-invalid': monumentForm.get('description')?.touched && monumentForm.get('description')?.invalid
+                    }"></textarea>
+                  <button
+                    type="button"
+                    class="btn btn-info btn-sm"
+                    [disabled]="isGeneratingDescription || !monumentForm.get('name')?.value"
+                    [ngStyle]="{'background-color': '#4a87c5', 'color': 'white'}"
+                    (click)="generateDescription()">
+                    <i class="bi bi-magic me-2"></i>
+                    {{ isGeneratingDescription ? 'Generating...' : 'Generate' }}
+                  </button>
+                </div>
+                <div
+                  *ngIf="monumentForm.get('description')?.touched && monumentForm.get('description')?.invalid"
+                  class="invalid-feedback">
+                  Description must not exceed 4000 characters.
+                </div>
+              </div>
+
+
+              <!-- Opening Hours -->
+              <div class="col-md-6">
+                <label for="openingHours" class="form-label">Opening Hours</label>
+                <div class="position-relative">
+                  <input
+                    id="openingHours"
+                    formControlName="openingHours"
+                    class="form-control"
+                    placeholder="Ex: Mon-Fri 9am-5pm"
+                    [ngClass]="{
+                      'is-invalid': monumentForm.get('openingHours')?.touched && monumentForm.get('openingHours')?.invalid
+                    }" />
+                  <i class="bi bi-clock-fill position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+                </div>
+                <div
+                  *ngIf="monumentForm.get('openingHours')?.touched && monumentForm.get('openingHours')?.invalid"
+                  class="invalid-feedback">
+                  Opening hours must not exceed 100 characters.
+                </div>
+              </div>
+
+
+              <!-- Entrance Fee -->
+              <div class="col-md-6">
+                <label for="entranceFee" class="form-label">Entrance Fee (€)</label>
+                <div class="position-relative">
+                  <input
+                    id="entranceFee"
+                    type="number"
+                    formControlName="entranceFee"
+                    class="form-control"
+                    placeholder="Enter the entrance fee"
+                    step="0.01"
+                    min="0"
+                    [ngClass]="{
+                      'is-invalid': monumentForm.get('entranceFee')?.touched && monumentForm.get('entranceFee')?.invalid
+                    }" />
+                  <i class="bi bi-currency-euro position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+                </div>
+                <div
+                  *ngIf="monumentForm.get('entranceFee')?.touched && monumentForm.get('entranceFee')?.invalid"
+                  class="invalid-feedback">
+                  The fee must be a positive number.
+                </div>
+              </div>
+
+
+              <!-- Image Upload -->
+              <div class="col-12">
+                <label for="image" class="form-label">Image</label>
+                <input
+                  id="image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif"
+                  (change)="onFileSelected($event)"
+                  class="form-control"
+                  [ngClass]="{'is-invalid': errorMessage && !selectedFile}" />
+                <div *ngIf="errorMessage && !selectedFile" class="invalid-feedback">
+                  {{ errorMessage }}
+                </div>
+              </div>
+            </div>
+
+
+            <!-- Submit Button -->
+            <div class="mt-4 d-flex justify-content-end">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="monumentForm.invalid || isSubmitting"
+                [ngStyle]="{'background-color': '#101011', 'color': 'white'}">
+                <i class="bi bi-save me-2"></i>
+                {{ isSubmitting ? 'Updating...' : 'Update' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
