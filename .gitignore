@@ -1,0 +1,4 @@
+
+# Secrets & local history
+.history/
+.env
