@@ -2,3 +2,5 @@
 # Secrets & local history
 .history/
 .env
+.history/
+.env
