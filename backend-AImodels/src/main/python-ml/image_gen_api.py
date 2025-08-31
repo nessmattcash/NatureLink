@@ -7,7 +7,7 @@ from uuid import uuid4
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "http://localhost:4200"}})
 
-HF_TOKEN = "HIDDEN_HF"
+HF_TOKEN = "os.getenv("HUGGINGFACE_API_KEY")"
 HF_MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
 HF_API_URL = f"https://api-inference.huggingface.co/models/{HF_MODEL}"
 
