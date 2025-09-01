@@ -1,2 +1,6 @@
 .env
 .history/
+.redact.txt
+HIDDEN_GROQ
+HIDDEN_HF
+HIDDEN_STRIPE
